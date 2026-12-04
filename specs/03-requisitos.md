@@ -176,7 +176,12 @@ Tudo sobre uma pessoa: bloco visível e interno, notas, presença, evolução po
 ### RF-H1 — Gerar documentos · P3
 Ao encerrar, o sistema gera um documento por participante.
 - Conteúdo: identificação e edição, trajetória encontro a encontro, todos os feedbacks visíveis com autoria, gráfico de evolução da oratória (até 5 pontos por canal), retratos das dinâmicas, presença.
+- **No gráfico, nenhum ponto esconde outro.** Dois eixos com a mesma nota no mesmo encontro desenhavam um ponto em cima do outro, e a pessoa lia que um eixo tinha sumido. Cada canal é deslocado na horizontal, sempre na mesma ordem — a da identidade do eixo, como a cor. Vale também para o gráfico que o mentor vê na plataforma.
 - Com a cara da DEX. É a única coisa que a pessoa leva, então é peça de design, não relatório.
+  - **O visual é o da plataforma:** fundo preto, roxo, Bricolage Grotesque, Space Grotesk e Space Mono, cartão de borda dura com sombra roxa. As fontes vão embutidas no arquivo — o documento não depende de rede nem de fonte instalada, hoje ou daqui a anos. O documento é lido na tela (vai por e-mail); imprimir continua possível, mas gasta tinta.
+  - **Compacto.** "Encontro a encontro" traz só os encontros em que a pessoa recebeu feedback, e avisa que os outros estão na presença. Encontro sem avaliação individual e encontro em que a pessoa faltou aparecem **só** na lista de presença, no fim — o encontro sem avaliação marcado como tal, para ser lido como desenho e não como falta (RN-14).
+  - Os feedbacks de um encontro ficam lado a lado, **uma coluna por eixo**, na ordem do framework — a posição ensina o modelo, como a cor no gráfico.
+  - As dinâmicas sem escala (bomba, negociação) aparecem no próprio encontro, com a explicação de por que não têm nota. Não há seção repetindo o mesmo texto.
 - Gerado para **todos**, aprovados e não aprovados, com o mesmo conteúdo.
 
 ### RF-H2 — A legenda da escala vai junto · P3
@@ -186,7 +191,8 @@ O documento explica o que a nota significa antes de mostrá-la.
 
 ### RF-H3 — Exportar em lote · P3
 - Gera todos os documentos de uma vez.
-- Saída em PDF, um arquivo por pessoa, nomeado por participante.
+- Saída em PDF, um arquivo por pessoa, nomeado por participante. O gerador salva o PDF direto, imprimindo o HTML com o Chrome da máquina — imprimir um por um, à mão, não escala para a turma inteira.
+- O HTML continua sendo gerado ao lado do PDF: é ele a fonte reproduzível, byte a byte. O PDF carrega a data em que foi impresso, então dois PDFs da mesma pessoa não são idênticos em bytes, mas são no conteúdo.
 - Reproduzível: rodar de novo anos depois, a partir dos dados arquivados, produz o mesmo documento.
 
 ---

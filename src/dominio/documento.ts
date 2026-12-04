@@ -28,8 +28,6 @@ import { EXPECTATIVA_DA_ESCALA } from "./frameworks";
  */
 export const LEGENDA_DA_ESCALA = {
   titulo: "Antes do gráfico: o que estes números querem dizer",
-  chamada:
-    "A escala da DEX vai de 1 a 5 e é assimétrica de propósito. Ela não é nota de prova, e comparar com a escala da faculdade leva à leitura errada.",
   niveis: ([1, 2, 3, 4, 5] as Nivel[]).map((n) => ({
     nivel: n,
     expectativa: EXPECTATIVA_DA_ESCALA[n],
@@ -41,23 +39,32 @@ export const LEGENDA_DA_ESCALA = {
 /**
  * O que o documento é, dito uma vez, no começo.
  *
- * Existe porque a peça chega a alguém que talvez tenha sido reprovado, e a
- * primeira coisa que essa pessoa precisa saber é que **não é aqui que está a
- * resposta** — o resultado do PS foi comunicado em outro canal, por gente.
+ * O resultado do PS é comunicado em outro canal, por gente, e o documento
+ * **não fala dele em lugar nenhum** — nem para dizer que não fala. Havia um
+ * parágrafo avisando que aquilo "não é um veredito"; saiu em dez/2026, por
+ * decisão da coordenação: lembrar o processo seletivo na abertura puxava a
+ * leitura justamente para o que o documento não trata.
  */
 export const O_QUE_ESTE_DOCUMENTO_E = [
   "Este é o registro do que os mentores observaram sobre você ao longo da formação. Cada feedback aqui foi escrito por uma pessoa, logo depois de uma dinâmica, e está assinado.",
-  "Não é um veredito nem um resultado. O que ficou decidido sobre o processo seletivo foi falado com você em outro lugar — aqui é o que aconteceu no caminho.",
   "As notas ficaram escondidas durante a formação de propósito, para que o feedback fosse lido como orientação e não como placar. Elas aparecem agora, com a explicação de como lê-las.",
 ] as const;
 
 /**
  * O fechamento. Curto: o documento já disse o que tinha a dizer.
+ *
+ * Termina em agradecimento, num parágrafo próprio, assinado pela equipe de
+ * mentores — quem de fato escreveu tudo o que vem antes. Pedir para guardar o arquivo
+ * saiu (dez/2026): quem recebe por e-mail já guarda, e o pedido era a última
+ * coisa lida.
  */
 export const FECHAMENTO = [
   "O que sobra deste processo é o que você faz com ele. As sugestões estão todas aqui, e nenhuma delas depende de estar na DEX para valer.",
-  "Guarde este arquivo. Se precisar de outra via, um mentor consegue gerar de novo — os registros ficam.",
+  "Obrigado por fazer parte dessa jornada conosco!",
 ] as const;
+
+/** Quem assina o fechamento — numa linha só, depois dele. */
+export const ASSINATURA_DO_FECHAMENTO = "— Equipe de Mentores";
 
 /**
  * As seções, na ordem em que são lidas.
@@ -65,6 +72,10 @@ export const FECHAMENTO = [
  * A ordem é a decisão central do design doc e mora aqui para poder ser testada:
  * **a legenda da escala vem antes de qualquer número.** Uma refatoração que
  * troque a posição das seções quebra o teste, não a confiança de quem lê.
+ *
+ * Não existe mais seção de retratos: a dinâmica sem escala aparece no próprio
+ * encontro, com a explicação de por que não tem nota. A seção repetia, palavra
+ * por palavra, o feedback que já estava em "encontro a encontro".
  */
 export const SECOES = [
   "capa",
@@ -72,7 +83,6 @@ export const SECOES = [
   "encontro-a-encontro",
   "como-ler-a-escala",
   "evolucao",
-  "retratos",
   "presenca",
   "fechamento",
 ] as const;
@@ -121,3 +131,58 @@ export const POR_QUE_SEM_NOTA_NAS_DINAMICAS =
   "Estas dinâmicas acontecem uma vez e são avaliadas em texto, não em escala. " +
   "O que vale nelas é o retrato do que aconteceu — e um número sem uma régua " +
   "escrita por trás pareceria comparável sem ser.";
+
+/**
+ * `RF-H1` — "encontro a encontro" traz só os encontros com feedback para a
+ * pessoa.
+ *
+ * Encontro sem avaliação individual e encontro em que ela faltou ocupavam um
+ * bloco inteiro para dizer uma linha — e a lista de presença, no fim, já diz
+ * essa linha para todos eles. A ordem é a do vetor recebido: quem chama manda
+ * em ordem de número.
+ */
+export function encontrosComFeedback<E extends { feedbacks: readonly unknown[] }>(
+  encontros: readonly E[],
+): E[] {
+  return encontros.filter((e) => e.feedbacks.length > 0);
+}
+
+/** Dito logo abaixo do título, para ninguém achar que um encontro sumiu. */
+export const ONDE_ESTAO_OS_OUTROS_ENCONTROS =
+  "Aqui estão os encontros em que você recebeu feedback individual. " +
+  "Todos os encontros, com a sua presença em cada um, estão no fim.";
+
+/** Para quem não recebeu feedback nenhum — o documento existe para todos. */
+export const SEM_FEEDBACK_NA_FORMACAO =
+  "Nenhum feedback individual foi registrado para você nesta formação. " +
+  "A sua presença em cada encontro está no fim.";
+
+/**
+ * `RN-14` — na lista de presença, o encontro sem avaliação individual é
+ * marcado como tal. Sem a marca, quem não recebeu feedback ali leria que foi
+ * esquecido; com ela, lê que o encontro foi desenhado assim.
+ *
+ * Não diz "de reflexão": só a abertura é (`dominio/frameworks-dinamicas.md`).
+ * Os outros encontros sem avaliação da edição são expositivos, e o
+ * encerramento não é nenhum dos dois.
+ */
+export const SEM_AVALIACAO_INDIVIDUAL = "sem avaliação individual";
+
+/**
+ * A legenda junta os níveis que dizem a mesma coisa.
+ *
+ * O 1 e o 2 têm, de propósito, a mesma expectativa — os dois são ponto de
+ * partida. Escritos em duas linhas idênticas, pareciam erro de quem montou o
+ * documento. Juntos, dizem o que querem dizer: "1 e 2 são o começo".
+ */
+export function niveisAgrupados(
+  niveis: readonly { nivel: Nivel; expectativa: string }[],
+): { niveis: Nivel[]; expectativa: string }[] {
+  const grupos: { niveis: Nivel[]; expectativa: string }[] = [];
+  for (const n of niveis) {
+    const ultimo = grupos.at(-1);
+    if (ultimo && ultimo.expectativa === n.expectativa) ultimo.niveis.push(n.nivel);
+    else grupos.push({ niveis: [n.nivel], expectativa: n.expectativa });
+  }
+  return grupos;
+}

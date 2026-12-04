@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { lerEdicao } from "./dados";
 import { montarHtml } from "./gerar";
+import { acharChrome, abrirImpressora } from "./pdf";
 import { nomeDoArquivo } from "../src/dominio/documento";
 
 /**
@@ -14,9 +15,15 @@ import { nomeDoArquivo } from "../src/dominio/documento";
  *     npx tsx documento/cli.ts                   # todos
  *     npx tsx documento/cli.ts --edicao 2026.2   # uma edição específica
  *
- * O HTML sai em `documento/saida/`. O PDF é o Chrome imprimindo esse HTML — o
- * navegador é o melhor motor de tipografia disponível, e `specs/06` escolheu
- * isso de propósito em vez de uma biblioteca de PDF.
+ * Sai um PDF por pessoa em `documento/saida/`, com o HTML ao lado. O PDF é o
+ * Chrome da máquina imprimindo esse HTML (`documento/pdf.ts`) — o navegador é o
+ * melhor motor de tipografia disponível, e `specs/06` escolheu isso de propósito
+ * em vez de uma biblioteca de PDF. O HTML fica porque é ele a fonte
+ * reproduzível byte a byte; o PDF carrega a data em que foi impresso.
+ *
+ * O Chrome é achado sozinho nos caminhos de sempre. Em outro lugar:
+ *
+ *     CHROME=/caminho/do/chrome npx tsx documento/cli.ts
  *
  * **A prévia existe por exigência do produto**, não por conveniência: `RF-A4`
  * pede conferir um documento antes de gerar todos, e o work item pede que ele
@@ -48,19 +55,38 @@ async function principal() {
 
   mkdirSync(SAIDA, { recursive: true });
 
-  for (const p of alvos) {
-    const arquivo = join(SAIDA, `${nomeDoArquivo(p.nome, edicao.nome)}.html`);
-    writeFileSync(arquivo, montarHtml(p, edicao.nome), "utf8");
-    console.log(`  ${p.nome}  →  ${arquivo}`);
+  const chrome = acharChrome();
+  const impressora = chrome ? abrirImpressora(chrome) : null;
+
+  try {
+    for (const p of alvos) {
+      const base = join(SAIDA, nomeDoArquivo(p.nome, edicao.nome));
+      writeFileSync(`${base}.html`, montarHtml(p, edicao.nome), "utf8");
+
+      if (impressora) {
+        impressora.imprimir(`${base}.html`, `${base}.pdf`);
+        console.log(`  ${p.nome}  →  ${base}.pdf`);
+      } else {
+        console.log(`  ${p.nome}  →  ${base}.html`);
+      }
+    }
+  } finally {
+    impressora?.fechar();
+  }
+
+  if (!chrome) {
+    console.log(
+      `\nChrome não encontrado: saíram só os HTML. Instale o Chrome ou aponte ` +
+        `CHROME=/caminho/do/chrome — ou abra cada HTML e imprima (Ctrl+P → Salvar como PDF).`,
+    );
   }
 
   console.log(
     previa
-      ? `\nPrévia de 1 de ${edicao.participantes.length}. Abra no navegador, ` +
+      ? `\nPrévia de 1 de ${edicao.participantes.length}. Abra o arquivo, ` +
           `imprima em papel e leia imaginando quem não passou.\n` +
           `Depois rode sem --previa para gerar todos.`
-      : `\n${alvos.length} documentos em ${SAIDA}.\n` +
-          `Para o PDF: abra cada HTML no Chrome e imprima (Ctrl+P → Salvar como PDF).`,
+      : `\n${alvos.length} documentos em ${SAIDA}.`,
   );
 }
 

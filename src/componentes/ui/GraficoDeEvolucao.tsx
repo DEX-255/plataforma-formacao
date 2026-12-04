@@ -1,6 +1,8 @@
 import {
   segmentosContinuos,
   canalDoEixo,
+  deslocamentoDoCanal,
+  DISTANCIA_ENTRE_CANAIS,
   type SerieDeEixo,
 } from "@/dominio/cobertura";
 import { acharEixo, type Framework } from "@/dominio/frameworks";
@@ -63,10 +65,14 @@ export function GraficoDeEvolucao({
   if (encontros.length === 0 || series.length === 0) return null;
 
   const alturaTotal = A + T + B;
+  // As pontas recuam a distância de um canal: deslocado para a esquerda, o
+  // primeiro encontro encostaria nos números da escala.
   const x = (encontro: number) => {
     const i = encontros.indexOf(encontro);
-    if (encontros.length === 1) return L + (largura - L - D) / 2;
-    return L + (i / (encontros.length - 1)) * (largura - L - D);
+    const inicio = L + DISTANCIA_ENTRE_CANAIS;
+    const util = largura - L - D - 2 * DISTANCIA_ENTRE_CANAIS;
+    if (encontros.length === 1) return inicio + util / 2;
+    return inicio + (i / (encontros.length - 1)) * util;
   };
   // A escala é 1–5 e é fixa: começar no menor valor observado faria uma
   // diferença de meio ponto parecer um salto.
@@ -132,6 +138,8 @@ export function GraficoDeEvolucao({
         {series.map((serie) => {
           const cor = CORES[canalDoEixo(framework, serie.eixo)] ?? CORES[0];
           const segmentos = segmentosContinuos(serie.pontos);
+          // RF-H1 — nenhum ponto esconde outro: cada canal anda para o lado.
+          const dx = deslocamentoDoCanal(framework, serie.eixo);
 
           return (
             <g key={serie.eixo}>
@@ -144,7 +152,7 @@ export function GraficoDeEvolucao({
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   points={seg
-                    .map((p) => `${x(p.encontro)},${y(p.nota!)}`)
+                    .map((p) => `${x(p.encontro) + dx},${y(p.nota!)}`)
                     .join(" ")}
                 />
               ))}
@@ -155,7 +163,7 @@ export function GraficoDeEvolucao({
                      mora **fora da escala**: dentro dela seria lido como nota. */
                   <circle
                     key={`vazio-${p.encontro}`}
-                    cx={x(p.encontro)}
+                    cx={x(p.encontro) + dx}
                     cy={T + A + FAIXA_NO / 2}
                     r={4}
                     fill="none"
@@ -166,7 +174,7 @@ export function GraficoDeEvolucao({
                 ) : (
                   <circle
                     key={p.encontro}
-                    cx={x(p.encontro)}
+                    cx={x(p.encontro) + dx}
                     cy={y(p.nota)}
                     r={4}
                     fill={cor}

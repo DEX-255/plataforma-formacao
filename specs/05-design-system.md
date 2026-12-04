@@ -11,7 +11,7 @@ Derivado das explorações aprovadas: home **4b**, login **3e**, sidebar da refe
 | `--roxo` | `#8C52FF` | Cor da marca. Preenchimentos, bordas, tipografia display, acento. |
 | `--roxo-claro` | `#B08CFF` | Roxo para **texto pequeno** sobre fundo escuro. Hover. |
 | `--preto` | `#14110F` | Preto quente. Fundo do app e da home, bordas duras, sombras sólidas. |
-| `--papel` | `#F3F0E8` | Texto sobre escuro, fundo do login e do documento final. |
+| `--papel` | `#F3F0E8` | Texto sobre escuro, fundo do login. |
 | `--papel-alto` | `#FAF8F3` | Superfície elevada sobre papel — cartões. |
 
 ### A regra do roxo
@@ -44,7 +44,7 @@ Contrastes medidos sobre `--preto`, como a spec pedia:
 | `--sucesso` | `#3E9B6B` | **5,47:1** — passa | Salvo, liberado |
 | `--atencao` | `#C9821F` | **6,00:1** — passa | Sem cobertura, eixo descoberto |
 | `--neutro` | `#8A857E` | **5,14:1** — passa | Texto secundário sobre escuro |
-| `--erro` | `#B3261E` | **2,88:1** — reprova | Erro sobre fundo **claro**: login, documento final (5,74:1 sobre `--papel`) |
+| `--erro` | `#B3261E` | **2,88:1** — reprova | Erro sobre fundo **claro**: login (5,74:1 sobre `--papel`) |
 | `--erro-claro` | `#EC5F5F` | **5,70:1** — passa | Erro sobre fundo **escuro**: todo o app |
 
 **O erro precisou se dividir em dois, como o roxo.** `#B3261E` é um vermelho fechado:
@@ -53,8 +53,8 @@ que **precisa** ser lido — o mentor perdeu conexão salvando um feedback, ou o
 sugestão ficou vazio. Um aviso de erro ilegível é pior que nenhum, porque a pessoa vê que
 algo aconteceu e não descobre o quê.
 
-A regra prática: no app escuro use `--erro-claro`; no login e no documento final, que são
-claros, use `--erro`.
+A regra prática: no app escuro — e no documento final, que segue o app — use
+`--erro-claro`; no login, que é claro, use `--erro`.
 
 ### Superfícies do app
 
@@ -70,7 +70,7 @@ O interior é escuro, seguindo a referência aprovada e a home 4b.
 
 ## Tipografia
 
-Cinco famílias aparecem nas explorações. No app são **três** — cada família a mais é peso de carregamento e ruído visual. As serifas ficam restritas à home e ao documento final.
+Cinco famílias aparecem nas explorações. No app são **três** — cada família a mais é peso de carregamento e ruído visual. A serifa fica restrita à home. O documento final segue o app — escuro, as mesmas três famílias, embutidas no arquivo (`RF-H1`).
 
 | Família | Onde | Pesos |
 |---|---|---|
@@ -78,7 +78,6 @@ Cinco famílias aparecem nas explorações. No app são **três** — cada famí
 | **Space Grotesk** | Interface e texto corrido — o carro-chefe | 400, 500, 700 |
 | **Space Mono** | Rótulo maiúsculo, código de eixo, data, dado | 400, 700 |
 | *Young Serif* | Só na home: "De pessoas. Para pessoas." | 400 |
-| *Instrument Serif* | Só no documento final | 400 |
 
 ### Escala
 

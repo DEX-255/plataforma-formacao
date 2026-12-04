@@ -342,11 +342,17 @@ export function temDescritores(framework: Framework, eixoId: string): boolean {
  * grande; 5 é fora da curva. A interface precisa comunicar isso no momento de
  * pontuar, senão cada mentor calibra por conta própria e a nota perde
  * comparabilidade entre pessoas — que é justamente o que ela existe para dar.
+ *
+ * O 4 diz o que `dominio/rubrica-notas-oratoria.md` diz: chegar lá até o fim
+ * é um resultado muito bom. Dizia "poucas pessoas chegam aqui", que a rubrica
+ * nunca afirmou — e a turma de 2026.2 terminou com média 3,79 no último
+ * encontro, então quem chegou ao 4 leria no documento que é exceção quando era
+ * o caminho de boa parte da turma.
  */
 export const EXPECTATIVA_DA_ESCALA: Record<Nivel, string> = {
   1: "Ponto de partida esperado no começo da formação.",
   2: "Ponto de partida esperado no começo da formação.",
   3: "Patamar funcional.",
-  4: "Evolução grande. Poucas pessoas chegam aqui até o fim da formação.",
-  5: "Fora da curva. Raro por desenho.",
+  4: "Evolução grande. Chegar aqui até o fim da formação é um resultado muito bom.",
+  5: "Fora da curva.",
 };
