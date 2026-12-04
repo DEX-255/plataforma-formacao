@@ -13,6 +13,57 @@ export function podeEncerrar(edicao: Pick<Edicao, "status">): boolean {
 }
 
 /**
+ * `RF-A4` — a edição que as telas do mentor mostram.
+ *
+ * A ativa, se houver; senão, a encerrada mais recente — é o modo arquivo. As
+ * telas filtravam por `status = 'ativa'`, e encerrar deixava o mentor diante
+ * de "nenhuma edição ativa" justamente na hora de fechar o semestre: o banco
+ * liberava tudo, a tela escondia. O teste de banco passava, porque quem
+ * decidia era a tela.
+ *
+ * Mesma ordem que `situacao_do_participante()` usa no banco: ativa primeiro,
+ * depois o nome mais recente.
+ */
+export function edicaoEmFoco<E extends Pick<Edicao, "nome" | "status">>(
+  edicoes: readonly E[],
+): E | null {
+  let foco: E | null = null;
+
+  for (const e of edicoes) {
+    if (!foco) {
+      foco = e;
+      continue;
+    }
+    const eAtiva = e.status === "ativa";
+    const focoAtiva = foco.status === "ativa";
+    if (eAtiva !== focoAtiva) {
+      if (eAtiva) foco = e;
+      continue;
+    }
+    if (e.nome > foco.nome) foco = e;
+  }
+
+  return foco;
+}
+
+/** `RF-A4` — encerrada, o mentor continua dentro, editando. */
+export function emModoArquivo(edicao: Pick<Edicao, "status">): boolean {
+  return edicao.status === "encerrada";
+}
+
+/**
+ * O que as telas do mentor dizem em modo arquivo.
+ *
+ * Uma linha, sem alarme: o mentor que chega aqui sabe que encerrou. O que ele
+ * precisa saber é que pode continuar mexendo, e onde isso vai parar.
+ */
+export const ROTULO_DO_MODO_ARQUIVO = "encerrada · modo arquivo";
+
+export const AVISO_DO_MODO_ARQUIVO =
+  "Edição encerrada: os participantes não acessam mais. Você continua podendo editar — " +
+  "o que mudar aqui entra no documento final na próxima vez que ele for gerado.";
+
+/**
  * `RF-A4` — a confirmação **nomeia a consequência**.
  *
  * "Tem certeza?" não é confirmação: não diz o que acontece, e quem lê responde
@@ -22,7 +73,19 @@ export function podeEncerrar(edicao: Pick<Edicao, "status">): boolean {
 export const CONSEQUENCIAS_DO_ENCERRAMENTO = [
   "Todos os participantes perdem o acesso — aprovados e não aprovados igualmente.",
   "A trajetória deles deixa de abrir, e a caixa anônima também.",
-  "Os mentores continuam acessando tudo, em modo arquivo.",
+  "Os mentores continuam acessando e editando tudo, em modo arquivo.",
+] as const;
+
+/**
+ * O que `/encerrar` diz depois do clique. Mora aqui, e não na tela, porque
+ * descreve uma regra — se o modo arquivo mudar, este texto muda junto, e o
+ * teste avisa.
+ */
+export const DEPOIS_DO_ENCERRAMENTO = [
+  "Os participantes desta edição não acessam mais a plataforma. Ao tentarem entrar, " +
+    "a tela explica que a formação terminou e como receber o documento final.",
+  "Você continua vendo e editando tudo em modo arquivo: encontros, turma, feedbacks, " +
+    "notas e presenças. O texto de um feedback já liberado continua travado — a pessoa leu.",
 ] as const;
 
 /**

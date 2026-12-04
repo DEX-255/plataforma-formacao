@@ -3,6 +3,8 @@ import { exigirMentor } from "@/lib/auth";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { contarPendentes, normalizar, ordenarMembros, type Membro } from "@/dominio/membros";
 import { Chip } from "@/componentes/ui";
+import { lerEdicaoEmFoco } from "@/lib/edicao";
+import { RotuloDaEdicao, AvisoDoArquivo } from "../ModoArquivo";
 import { Formulario } from "./Formulario";
 import { removerMembro } from "./acoes";
 
@@ -22,13 +24,8 @@ export default async function Membros() {
   await exigirMentor();
   const supabase = await clienteServidor();
 
-  const { data: edicao } = await supabase
-    .from("edicao")
-    .select("id, nome")
-    .eq("status", "ativa")
-    .order("nome", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  // RF-A4 — a ativa, ou a encerrada mais recente (modo arquivo).
+  const edicao = await lerEdicaoEmFoco(supabase);
 
   if (!edicao) {
     return (
@@ -37,8 +34,8 @@ export default async function Membros() {
           Membros
         </h1>
         <p className="mt-4 text-corpo text-neutro">
-          Nenhuma edição ativa. Crie uma edição antes de liberar acesso — todo
-          dado do sistema pertence a uma edição.
+          Nenhuma edição cadastrada. Crie uma edição antes de liberar acesso —
+          todo dado do sistema pertence a uma edição.
         </p>
       </main>
     );
@@ -73,9 +70,7 @@ export default async function Membros() {
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-10 px-6 py-12">
       <header className="flex flex-col gap-2">
-        <p className="font-mono text-kicker uppercase text-neutro">
-          Edição {edicao.nome}
-        </p>
+        <RotuloDaEdicao edicao={edicao} />
         <h1 className="font-display font-extrabold text-titulo-tela text-papel">
           Membros
         </h1>
@@ -83,6 +78,7 @@ export default async function Membros() {
           Só quem está nesta lista consegue entrar. Autenticar no Google não
           basta.
         </p>
+        <AvisoDoArquivo edicao={edicao} />
       </header>
 
       <section className="rounded-cartao border border-borda bg-superficie p-6">

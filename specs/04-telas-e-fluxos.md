@@ -111,6 +111,8 @@ Lista de e-mails autorizados, papel, quem já entrou. Adicionar em lote colando 
 **`/encerrar` — Encerramento** · P3
 Encerra a edição e gera os documentos. Confirmação que nomeia a consequência. Prévia de um documento antes de gerar todos.
 
+**Modo arquivo** — depois do encerramento, Encontros, Turma e Membros abrem a edição encerrada, com o estado *encerrada · modo arquivo* no cabeçalho e uma linha dizendo que o que mudar entra no documento final. Tudo continua editável sob as regras de sempre (RF-A4). "Nenhuma edição" só aparece quando não existe edição nenhuma.
+
 ---
 
 ## Navegação

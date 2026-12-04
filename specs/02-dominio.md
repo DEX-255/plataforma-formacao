@@ -63,7 +63,7 @@ Não há volta de `liberado` para `aberto`.
 
 **`ativa`** — Formação em curso.
 
-**`encerrada`** — O PS acabou. O acesso dos participantes é revogado. Os dados permanecem para que os documentos possam ser gerados de novo anos depois. Mentores continuam acessando o arquivo.
+**`encerrada`** — O PS acabou. O acesso dos participantes é revogado. Os dados permanecem para que os documentos possam ser gerados de novo anos depois. Mentores continuam acessando e editando o arquivo, sob as mesmas regras de antes (RF-A4).
 
 ## Frameworks e seus eixos
 

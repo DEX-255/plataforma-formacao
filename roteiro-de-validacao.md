@@ -315,6 +315,18 @@ acesso de uma vez, e não há botão para reabrir.
 - [ ] **F10.9** Reabrir não é oferecido em lugar nenhum.
 - [ ] **F10.10** Com um encontro ainda aberto no momento do encerramento, a
       caixa anônima **também** para de aceitar mensagem.
+- [ ] **F10.11 — Modo arquivo.** Depois de encerrar, Encontros, Turma e Membros
+      abrem a edição encerrada, com *encerrada · modo arquivo* no cabeçalho —
+      **nunca** "nenhuma edição ativa". (Este era o defeito: o banco liberava,
+      a tela escondia.)
+- [ ] **F10.12** Em modo arquivo, corrigir a nota e a observação interna de um
+      feedback já liberado → salva. Gerar o documento de novo → a nota nova
+      aparece nele.
+- [ ] **F10.13** Em modo arquivo, tentar mudar o **texto** de um feedback já
+      liberado → recusa citando `RN-06`. A pessoa leu; encerrar não muda isso.
+- [ ] **F10.14** Em modo arquivo, completar feedback, marcar presença e liberar
+      um encontro que ficou aberto → tudo funciona, e o participante continua
+      sem ver nada.
 
 ## F11 — O documento final
 

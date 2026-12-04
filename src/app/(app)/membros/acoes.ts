@@ -37,7 +37,7 @@ export async function adicionarMembros(
     return { ok: false, adicionados: 0, jaExistiam: [], invalidos: [], erro: "Papel inválido." };
   }
   if (!edicaoId) {
-    return { ok: false, adicionados: 0, jaExistiam: [], invalidos: [], erro: "Nenhuma edição ativa." };
+    return { ok: false, adicionados: 0, jaExistiam: [], invalidos: [], erro: "Edição não informada." };
   }
 
   const supabase = await clienteServidor();

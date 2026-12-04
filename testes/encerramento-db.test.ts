@@ -239,6 +239,82 @@ describe("RN-13 — o mentor continua em modo arquivo", () => {
   });
 });
 
+describe("RF-A4 — o mentor continua editando em modo arquivo", () => {
+  // A tela não é a barreira — mas também não pode ser a única coisa a
+  // permitir. Aqui é a sessão do mentor escrevendo direto no banco, numa edição
+  // já encerrada: se alguma política passar a olhar o status da edição, estes
+  // testes quebram antes de o mentor descobrir no fim do semestre.
+
+  it("corrige nota e observação interna de feedback liberado", async () => {
+    await encerrar();
+
+    const linhas = await comoUsuario(
+      MENTOR,
+      `update feedback set nota = 4, observacao_interna = 'revisto no fim'
+        where encontro_id = $1 returning nota`,
+      [encontro],
+    );
+    expect(linhas).toEqual([{ nota: 4 }]);
+  });
+
+  it("o texto liberado continua travado — RN-06 vale depois do encerramento", async () => {
+    await encerrar();
+
+    const erro = await erroDe(
+      MENTOR,
+      `update feedback set sugestao = 'reescrita depois' where encontro_id = '${encontro}'`,
+    );
+    expect(erro).toMatch(/RN-06/);
+  });
+
+  it("marca presença", async () => {
+    await encerrar();
+
+    const linhas = await comoUsuario(
+      MENTOR,
+      `insert into presenca (encontro_id, participacao_id, status, marcado_por)
+       values ($1, $2, 'presente', $3) returning status`,
+      [encontro, participacao, MENTOR],
+    );
+    expect(linhas).toEqual([{ status: "presente" }]);
+  });
+
+  it("completa feedback e libera o encontro que ficou aberto", async () => {
+    const { rows } = await db.query(
+      `insert into encontro (edicao_id, numero, tema, data, framework, status)
+       values ($1,2,'Ficou aberto',current_date,'oratoria','aberto') returning id`,
+      [edicao],
+    );
+    const aberto = rows[0].id;
+    await encerrar();
+
+    // As duas escritas na mesma sessão: `comoUsuario` desfaz ao sair.
+    await db.query("begin");
+    try {
+      await db.query("select set_config('role','authenticated',true)");
+      await db.query("select set_config('request.jwt.claims',$1,true)", [
+        JSON.stringify({ sub: MENTOR, role: "authenticated" }),
+      ]);
+
+      await db.query(
+        `insert into feedback (encontro_id, participacao_id, mentor_id, eixo,
+                               situacao, ponto, sugestao, nota)
+         values ($1,$2,$3,'fala','S','P','Sugestão',2)`,
+        [aberto, participacao, MENTOR],
+      );
+      await db.query(`select liberar_encontro($1)`, [aberto]);
+
+      const { rows: depois } = await db.query(
+        `select status from encontro where id = $1`,
+        [aberto],
+      );
+      expect(depois[0].status).toBe("liberado");
+    } finally {
+      await db.query("rollback");
+    }
+  });
+});
+
 describe("RN-18 — encerrar arquiva, não apaga", () => {
   it("todo o dado continua no banco depois do encerramento", async () => {
     await encerrar();

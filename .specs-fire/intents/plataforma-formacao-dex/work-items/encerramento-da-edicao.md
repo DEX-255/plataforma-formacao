@@ -25,7 +25,7 @@ depois.
 - [ ] Confirmação que **nomeia a consequência**: os participantes perdem o acesso
 - [ ] Depois de encerrada, login de participante daquela edição é recusado com mensagem
       de encerramento e o caminho para receber o documento (`RN-13`)
-- [ ] Mentor continua acessando tudo em **modo arquivo**
+- [ ] Mentor continua acessando **e editando** tudo em **modo arquivo**, sob as mesmas regras de antes (RN-06 incluída)
 - [ ] `RN-13` aplicada na política do banco, não só na tela
 - [ ] **Nada é apagado** (`RN-18`) — encerrar arquiva
 - [ ] Tela de encerramento informa por quanto tempo os dados ficam guardados

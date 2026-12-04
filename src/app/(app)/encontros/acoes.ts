@@ -49,7 +49,7 @@ export async function criarEncontro(
   const data = String(formData.get("data") ?? "");
   const framework = String(formData.get("framework") ?? "");
 
-  if (!edicaoId) return { ok: false, erro: "Nenhuma edição ativa." };
+  if (!edicaoId) return { ok: false, erro: "Edição não informada." };
   if (!Number.isInteger(numero) || numero < 1) {
     return { ok: false, erro: "O número do encontro precisa ser inteiro e positivo." };
   }
