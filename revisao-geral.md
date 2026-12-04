@@ -210,7 +210,7 @@ documento sai tipograficamente pior do que foi desenhado.
 `@font-face`. Isso também é o que torna o PDF idêntico daqui a anos, sem depender
 de rede.
 
-- [ ] Fontes locais no gerador
+- [x] Fontes locais no gerador — `documento/fontes/`, embutidas no HTML (dez/2026)
 
 ---
 

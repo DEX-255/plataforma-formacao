@@ -334,11 +334,11 @@ acesso de uma vez, e não há botão para reabrir.
 coisa que a pessoa leva. Para muita gente vai ser a primeira vez que vê um número
 associado ao próprio desempenho — **inclusive quem não passou**.
 
-- [ ] **F11.1** Gerar a prévia (`npx tsx documento/cli.ts --previa`) e abrir no
-      navegador.
-- [ ] **F11.2 — Ler impresso, em papel.** Imprimir de verdade, não olhar na tela.
-      Ler **imaginando quem não passou**. Se em algum ponto a leitura soar como
-      sentença, o texto está errado.
+- [ ] **F11.1** Gerar a prévia (`npx tsx documento/cli.ts --previa`) → sai o
+      **PDF** direto, com o HTML ao lado, sem Ctrl+P.
+- [ ] **F11.2 — Ler do jeito que vai chegar.** Abrir o PDF no celular, como
+      anexo de e-mail, e ler **imaginando quem não passou**. Se em algum ponto a
+      leitura soar como sentença, o texto está errado.
 - [ ] **F11.3** A legenda da escala aparece **antes** do primeiro número, e as
       duas não se separam entre páginas.
 - [ ] **F11.4** O documento não diz em lugar nenhum se a pessoa passou.
@@ -347,15 +347,36 @@ associado ao próprio desempenho — **inclusive quem não passou**.
 - [ ] **F11.6** Todo feedback está assinado com o nome do mentor.
 - [ ] **F11.7** As dinâmicas sem rubrica (bomba, negociação) aparecem em texto,
       com a explicação de por que não têm nota.
-- [ ] **F11.8** Gerar duas vezes → arquivos idênticos (`shasum`).
+- [ ] **F11.8** Gerar duas vezes → **HTML** idênticos (`shasum`). O PDF carrega
+      a data da impressão e muda em bytes; o conteúdo não.
 - [ ] **F11.9** Gerar o lote inteiro: um arquivo por pessoa, nomeado por
       participante, **inclusive para quem não recebeu feedback nenhum**.
-- [ ] **F11.10** Imprimir em PDF pelo Chrome: cabe na A4, não corta texto, não
-      quebra o gráfico ao meio.
+- [ ] **F11.10** O PDF gerado cabe na A4, não corta texto, não quebra o
+      gráfico ao meio.
 - [ ] **F11.11 — O teste do leitor.** Mostre um documento a alguém de fora e
       pergunte: *"o que essa pessoa deveria fazer depois de ler isto?"*. Se a
       resposta for sobre as sugestões, funcionou. Se for sobre a nota, a ordem
       falhou.
+- [ ] **F11.12 — Nenhum ponto esconde outro.** Num documento em que dois eixos
+      empatam no mesmo encontro, os dois marcadores aparecem lado a lado, e
+      cada eixo tem um ponto em todo encontro em que a tabela tem número. O
+      mesmo no gráfico da turma (`/turma/[participacao]`).
+- [ ] **F11.13** Sem Chrome na máquina (ou com `CHROME` apontando para nada), o
+      gerador ainda solta os HTML e diz como imprimir à mão.
+- [ ] **F11.14 — Compacto.** "Encontro a encontro" só traz encontro com
+      feedback para a pessoa. O encontro sem avaliação (o 1) e as faltas
+      aparecem **só** na presença, o primeiro marcado como "sem avaliação
+      individual". Nenhum feedback aparece duas vezes. Com a turma real, o
+      documento de quem foi a tudo cabe em 3 ou 4 páginas.
+- [ ] **F11.15 — A cara da plataforma.** Fundo preto até a borda da folha, em
+      todas as páginas, sem moldura branca. As fontes são as do app (Bricolage
+      no nome, Space Mono nos rótulos) — inclusive abrindo o PDF numa máquina
+      que nunca instalou essas fontes, ou sem internet.
+- [ ] **F11.16** Na oratória, as colunas são sempre Mensagem · Fala · Presença,
+      nessa ordem, com a mesma cor do gráfico. Na bomba, só aparece o papel que
+      a pessoa fez.
+- [ ] **F11.17** O documento de quem não recebeu feedback nenhum sai inteiro:
+      diz isso numa frase, não mostra escala nem gráfico, e traz a presença.
 
 ## F12 — Ensaio geral · uma semana inteira
 

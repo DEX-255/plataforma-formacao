@@ -276,6 +276,26 @@ export function canalDoEixo(framework: Framework, eixo: string): number {
   return i === -1 ? 0 : i;
 }
 
+/** Distância horizontal entre canais vizinhos, em unidades do SVG: o diâmetro do marcador com a borda, para dois pontos vizinhos não se tocarem. */
+export const DISTANCIA_ENTRE_CANAIS = 12;
+
+/**
+ * `RF-H1` — no gráfico, nenhum ponto esconde outro.
+ *
+ * Numa escala de 1 a 5 com três eixos, dois eixos com a mesma nota no mesmo
+ * encontro é o caso comum, não a exceção. Desenhados na mesma coordenada, um
+ * ponto cobria o outro — e no documento final a pessoa lia que a Fala tinha
+ * terminado em "não observado", quando tinha terminado em 3 atrás da Presença.
+ *
+ * Cada canal anda um pouco para o lado, centrado no encontro. O deslocamento
+ * segue a **identidade do eixo**, como a cor, e não a posição no vetor: a Fala
+ * fica sempre no mesmo lugar, em todo documento, com ou sem os outros eixos.
+ */
+export function deslocamentoDoCanal(framework: Framework, eixo: string): number {
+  const total = eixosDe(framework).length;
+  return (canalDoEixo(framework, eixo) - (total - 1) / 2) * DISTANCIA_ENTRE_CANAIS;
+}
+
 /**
  * Segmentos contínuos de uma série — o que de fato vira linha desenhada.
  *

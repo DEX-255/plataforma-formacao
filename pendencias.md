@@ -253,12 +253,13 @@ no script não leva o arquivo da formação junto (`RN-18`).
 
 Duas pendências que o documento herda:
 
-- [ ] **As fontes da marca não existem no documento avulso.** Elas vêm do build
+- [x] **As fontes da marca não existem no documento avulso.** Elas vêm do build
       do Next; o gerador roda fora dele e a pilha cai para as do sistema. Baixar
       os arquivos para `documento/fontes/` e referenciá-los por `@font-face`
       fecha isso — e é o que torna o PDF idêntico daqui a anos, sem depender de
       rede. Enquanto não fechar, o documento sai tipograficamente pior do que
-      foi desenhado.
+      foi desenhado. **Fechado em dez/2026:** as quatro estão em
+      `documento/fontes/` e vão embutidas no HTML (e daí no PDF).
 - [ ] **Os descritores da bomba e da negociação continuam faltando.** O
       documento já trata isso: mostra o texto e explica por que não há nota. Se
       um dia os níveis forem escritos, essas dinâmicas passam a ter escala sem
@@ -281,3 +282,62 @@ com teste): a ativa, se houver; senão, a encerrada mais recente — a mesma ord
 O que mudar entra no documento final na próxima geração. A única trava que
 sobra é `RN-06`: o texto de feedback liberado não muda, porque a pessoa leu.
 Testado contra o banco em `testes/encerramento-db.test.ts`.
+
+**Dois defeitos do documento final achados lendo um exemplo impresso (dez/2026).**
+
+O gráfico escondia eixos. Numa escala de 1 a 5 com três eixos, dois eixos com a
+mesma nota no mesmo encontro é o caso comum — e os marcadores ficavam um em cima
+do outro. No exemplo, a Fala terminava em 3 atrás da Presença, e quem lia achava
+que ela tinha terminado em "não observado". A tabela dizia o certo; o gráfico,
+não. Agora cada canal anda para o lado (`deslocamentoDoCanal`, em
+`src/dominio/cobertura.ts`), pela identidade do eixo, como a cor. Vale para o
+documento e para o gráfico da turma, com teste nos dois.
+
+O gerador parava no HTML, e `RF-H3` pede PDF. Com a turma inteira, eram dezenas
+de Ctrl+P à mão. Agora ele imprime com o Chrome da máquina (`documento/pdf.ts`),
+num perfil temporário — o Chrome de quem gera pode estar aberto, e imprimir não
+tem por que encostar nos logins dessa pessoa. O HTML continua saindo ao lado:
+é ele a fonte reproduzível byte a byte, porque o PDF carrega a data da impressão.
+
+**Os números da turma, para a decisão 3.3** (lidos em produção em 04/12/2026, só
+agregados): das 26 pessoas com nota de oratória em mais de um encontro, 23
+subiram, 2 ficaram iguais e 1 desceu. A média foi de 2,57 no primeiro encontro
+a 3,62 no último, e a da turma no último encontro foi 3,79 — o que esbarra na
+legenda, que diz que "poucas pessoas chegam" a 4.
+
+**Decidido:** o nível 4 passou a dizer o que `dominio/rubrica-notas-oratoria.md`
+diz — "chegar aqui até o fim da formação é um resultado muito bom". A rubrica
+nunca afirmou que era raro. O 5 diz só "fora da curva".
+
+**Decidido também, lendo o exemplo:** saíram da abertura o parágrafo que avisava
+que o documento "não é um veredito" nem fala do processo seletivo — lembrar o
+PS ali puxava a leitura para o que o documento não trata — e, da legenda, a
+frase que comparava a escala com a nota da faculdade. O fechamento perdeu o
+"guarde este arquivo" — quem recebe por e-mail já guarda — e termina num
+agradecimento, num parágrafo próprio, assinado pela Equipe de Mentores. O documento segue sem
+dizer em lugar nenhum se a pessoa passou (há teste). O encontro sem avaliação
+aparece na presença como "sem avaliação individual", sem "de reflexão": na
+edição real, só a abertura é de reflexão — os outros são expositivos, e um é o
+encerramento. A trajetória do app ainda diz "ele é de reflexão" para todos
+(`src/dominio/trajetoria.ts`).
+
+**O documento ficou grande e sem a cara da DEX.** Era bege, sobre papel, e o
+encontro sem avaliação e o encontro em que a pessoa faltou ocupavam cada um um
+bloco inteiro para dizer uma linha. A dinâmica da bomba aparecia duas vezes,
+no encontro e em "retratos". Agora segue o app: fundo preto até a borda da
+folha, roxo, as fontes da marca embutidas, os feedbacks de um encontro lado a
+lado (uma coluna por eixo). "Encontro a encontro" só traz encontro com
+feedback; o resto está na presença, com o encontro de reflexão marcado como
+tal. O exemplo fictício cabe em 3 páginas. A premissa mudou junto: o
+documento vai por e-mail e é lido na tela — imprimir continua possível, mas
+gasta tinta.
+
+**A presença do encontro 1 nunca foi marcada (dez/2026).** Ninguém tinha
+registro, e com a lista de presença nova os 31 documentos diriam "não
+registrada" no primeiro encontro. **Decidido pelo coordenador:** todos como
+presentes, inclusive quem justificou. A tela não deixa — `RF-C1` trava a
+presença depois da liberação, e o encontro 1 estava liberado —, então entrou
+como correção pontual, um `insert` só em produção, marcado pela conta de mentor
+do coordenador. A regra continua valendo: é exceção registrada aqui, não
+caminho. A trava, aliás, só existe na action (`podeMarcarPresenca`); o banco
+não a repete.

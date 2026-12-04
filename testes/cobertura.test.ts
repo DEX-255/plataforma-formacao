@@ -11,6 +11,8 @@ import {
   segmentosContinuos,
   encontrosQueContam,
   canalDoEixo,
+  deslocamentoDoCanal,
+  DISTANCIA_ENTRE_CANAIS,
   type LinhaDaCobertura,
   type NotaDeEixo,
 } from "@/dominio/cobertura";
@@ -308,5 +310,40 @@ describe("RF-C2 na cobertura", () => {
 
   it("não marcado conta — não saber não é desculpa", () => {
     expect(encontrosQueContam([null, "presente"])).toBe(2);
+  });
+});
+
+describe("RF-H1 — no gráfico, nenhum ponto esconde outro", () => {
+  // O defeito: Fala e Presença com 3 no mesmo encontro desenhavam um ponto
+  // em cima do outro, e no documento final a Fala parecia ter sumido.
+
+  it("cada eixo da oratória tem um lugar próprio", () => {
+    const lugares = ["mensagem", "fala", "presenca"].map((e) =>
+      deslocamentoDoCanal("oratoria", e),
+    );
+    expect(new Set(lugares).size).toBe(3);
+  });
+
+  it("o deslocamento fica centrado no encontro", () => {
+    expect(deslocamentoDoCanal("oratoria", "mensagem")).toBe(-DISTANCIA_ENTRE_CANAIS);
+    expect(deslocamentoDoCanal("oratoria", "fala")).toBe(0);
+    expect(deslocamentoDoCanal("oratoria", "presenca")).toBe(DISTANCIA_ENTRE_CANAIS);
+  });
+
+  it("segue a identidade do eixo, não a posição na lista — como a cor", () => {
+    // Sem Mensagem, a Fala continua no meio: o documento de quem não recebeu
+    // um eixo fica comparável com o de quem recebeu os três.
+    const series = seriesPorEixo("oratoria", [nota("fala", 2, 1), nota("presenca", 2, 1)]);
+    expect(series.map((s) => deslocamentoDoCanal("oratoria", s.eixo))).toEqual([
+      0,
+      DISTANCIA_ENTRE_CANAIS,
+    ]);
+  });
+
+  it("vale para dinâmica de dois eixos", () => {
+    const a = deslocamentoDoCanal("bomba", "manual");
+    const b = deslocamentoDoCanal("bomba", "executor");
+    expect(a).toBe(-b);
+    expect(b - a).toBe(DISTANCIA_ENTRE_CANAIS);
   });
 });

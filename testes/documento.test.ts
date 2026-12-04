@@ -9,6 +9,8 @@ import {
   O_QUE_ESTE_DOCUMENTO_E,
   FECHAMENTO,
   POR_QUE_SEM_NOTA_NAS_DINAMICAS,
+  encontrosComFeedback,
+  niveisAgrupados,
 } from "@/dominio/documento";
 import { EXPECTATIVA_DA_ESCALA } from "@/dominio/frameworks";
 
@@ -40,7 +42,6 @@ describe("RF-H2 — a legenda vem antes do número", () => {
       "encontro-a-encontro",
       "como-ler-a-escala",
       "evolucao",
-      "retratos",
       "presenca",
       "fechamento",
     ]);
@@ -70,8 +71,8 @@ describe("a legenda explica a assimetria — RN-16", () => {
     expect(texto).toContain("esperado");
   });
 
-  it("avisa que não é nota de prova", () => {
-    expect(LEGENDA_DA_ESCALA.chamada.toLowerCase()).toContain("não é nota de prova");
+  it("o 5 é fora da curva, e só", () => {
+    expect(EXPECTATIVA_DA_ESCALA[5]).toBe("Fora da curva.");
   });
 });
 
@@ -80,8 +81,11 @@ describe("o documento não carrega o veredito", () => {
     O_QUE_ESTE_DOCUMENTO_E.join(" ") + FECHAMENTO.join(" ")
   ).toLowerCase();
 
-  it("diz explicitamente que não é resultado", () => {
-    expect(texto).toContain("não é um veredito");
+  it("não fala do processo seletivo, nem para dizer que não fala", () => {
+    // O resultado é comunicado em outro canal. Decisão de dez/2026: o
+    // parágrafo que avisava "não é um veredito" saiu da abertura.
+    expect(texto).not.toContain("processo seletivo");
+    expect(texto).not.toContain("veredito");
   });
 
   it("não usa as palavras aprovado nem reprovado", () => {
@@ -132,5 +136,47 @@ describe("RF-H3 — o nome do arquivo é estável", () => {
 
   it("não deixa hífen sobrando nas pontas", () => {
     expect(nomeDoArquivo("  Ana  ", "2026.2")).toBe("2026.2-ana");
+  });
+});
+
+describe("RF-H1 — o documento compacto", () => {
+  it("encontro a encontro traz só quem tem feedback", () => {
+    const encontros = [
+      { numero: 1, feedbacks: [] },
+      { numero: 2, feedbacks: ["f"] },
+      { numero: 3, feedbacks: [] },
+      { numero: 4, feedbacks: ["f", "g"] },
+    ];
+    expect(encontrosComFeedback(encontros).map((e) => e.numero)).toEqual([2, 4]);
+  });
+
+  it("a legenda junta 1 e 2, que dizem a mesma coisa — e não perde nível nenhum", () => {
+    const grupos = niveisAgrupados(LEGENDA_DA_ESCALA.niveis);
+    expect(grupos[0]?.niveis).toEqual([1, 2]);
+    expect(grupos.flatMap((g) => g.niveis)).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it("só junta níveis vizinhos com o mesmo texto", () => {
+    const grupos = niveisAgrupados([
+      { nivel: 1, expectativa: "a" },
+      { nivel: 2, expectativa: "b" },
+      { nivel: 3, expectativa: "a" },
+    ]);
+    expect(grupos).toHaveLength(3);
+  });
+});
+
+describe("RN-16 — o nível 4 diz o que a rubrica da DEX diz", () => {
+  // dominio/rubrica-notas-oratoria.md: "Chegar a 4 até o fim da formação é um
+  // resultado muito bom." O texto antigo dizia que "poucas pessoas chegam",
+  // o que a rubrica nunca disse — e a turma de 2026.2 terminou com média 3,79.
+  const quatro = LEGENDA_DA_ESCALA.niveis.find((n) => n.nivel === 4)!.expectativa;
+
+  it("chegar ao 4 é resultado muito bom", () => {
+    expect(quatro.toLowerCase()).toContain("resultado muito bom");
+  });
+
+  it("não diz mais que é exceção", () => {
+    expect(quatro.toLowerCase()).not.toContain("poucas");
   });
 });
