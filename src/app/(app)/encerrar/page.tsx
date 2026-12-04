@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { exigirMentor } from "@/lib/auth";
 import { clienteServidor } from "@/lib/supabase/servidor";
+import { lerEdicaoEmFoco } from "@/lib/edicao";
 import { Chip } from "@/componentes/ui";
 import {
   podeEncerrar,
@@ -8,6 +9,7 @@ import {
   POR_QUE_TODOS_IGUALMENTE,
   O_QUE_ACONTECE_COM_OS_DADOS,
   ENCERRAMENTO_E_IRREVERSIVEL,
+  DEPOIS_DO_ENCERRAMENTO,
 } from "@/dominio/encerramento";
 import { Confirmacao } from "./Confirmacao";
 
@@ -25,14 +27,10 @@ export default async function Encerramento() {
   await exigirMentor();
   const supabase = await clienteServidor();
 
-  // Sem filtro de status: depois de encerrada a tela ainda precisa abrir, para
-  // o mentor confirmar que aconteceu e ler o que vale a partir de agora.
-  const { data: edicao } = await supabase
-    .from("edicao")
-    .select("id, nome, status")
-    .order("nome", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  // A mesma edição que as outras telas do mentor mostram (RF-A4). Depois de
+  // encerrada a tela ainda abre, para o mentor confirmar que aconteceu e ler o
+  // que vale a partir de agora.
+  const edicao = await lerEdicaoEmFoco(supabase);
 
   if (!edicao) {
     return (
@@ -95,15 +93,14 @@ export default async function Encerramento() {
         </>
       ) : (
         <section className="flex flex-col gap-2 rounded-cartao border border-borda bg-superficie p-5 sm:p-6">
-          <p className="text-corpo text-papel">
-            Os participantes desta edição não acessam mais a plataforma. Ao
-            tentarem entrar, a tela explica que a formação terminou e como
-            receber o documento final.
-          </p>
-          <p className="text-corpo text-neutro">
-            Você continua vendo tudo em modo arquivo: encontros, turma,
-            feedbacks e notas.
-          </p>
+          {DEPOIS_DO_ENCERRAMENTO.map((linha, i) => (
+            <p
+              key={linha}
+              className={i === 0 ? "text-corpo text-papel" : "text-corpo text-neutro"}
+            >
+              {linha}
+            </p>
+          ))}
         </section>
       )}
 

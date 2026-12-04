@@ -30,7 +30,11 @@ O papel decide o que existe na interface.
 Mentor encerra a edição.
 - Pede confirmação nomeando a consequência: participantes perdem o acesso.
 - Depois disso, login de participante daquela edição é recusado com mensagem de encerramento e o caminho para receber o documento (RN-13).
-- Mentor continua acessando tudo em modo arquivo.
+- Mentor continua acessando **e editando** tudo em modo arquivo.
+  - As telas do mentor mostram a **edição em foco**: a ativa, se houver; senão, a encerrada mais recente. Encerrar não pode deixar o mentor diante de "nenhuma edição".
+  - Em modo arquivo, as telas dizem que a edição está encerrada — e só isso. O mentor faz o que fazia antes: completar feedback, corrigir nota e observação interna, marcar presença, liberar encontro que ficou aberto, cadastrar mentor.
+  - As regras de edição são **as mesmas de antes do encerramento**. Em especial, o bloco visível de feedback liberado continua travado (RN-06): a pessoa leu, e encerrar não muda isso.
+  - O que mudar entra no documento final na próxima vez que ele for gerado (RF-H1).
 
 ---
 

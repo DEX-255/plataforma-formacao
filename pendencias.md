@@ -263,3 +263,21 @@ Duas pendências que o documento herda:
       documento já trata isso: mostra o texto e explica por que não há nota. Se
       um dia os níveis forem escritos, essas dinâmicas passam a ter escala sem
       precisar mexer no gerador.
+
+**Modo arquivo que não existia — e a decisão de que nele se edita (dez/2026).**
+`RF-A4` dizia "o mentor continua acessando tudo em modo arquivo", e o banco
+cumpria: nenhuma política do mentor olha o status da edição, e havia teste. Mas
+Encontros, Turma e Membros buscavam a edição com `status = 'ativa'`, e depois do
+encerramento mostravam "nenhuma edição ativa" — justamente na hora de fechar o
+semestre e gerar os documentos. O teste de banco passava porque quem decidia era
+a tela. É a armadilha de sempre: **regra decidida na tela é regra que ninguém
+testa.**
+
+A escolha da edição agora mora em `edicaoEmFoco` (`src/dominio/encerramento.ts`,
+com teste): a ativa, se houver; senão, a encerrada mais recente — a mesma ordem de
+`situacao_do_participante()`. Toda tela de mentor passa por `lerEdicaoEmFoco`.
+
+**Decidido:** em modo arquivo o mentor **edita**, sob as mesmas regras de antes.
+O que mudar entra no documento final na próxima geração. A única trava que
+sobra é `RN-06`: o texto de feedback liberado não muda, porque a pessoa leu.
+Testado contra o banco em `testes/encerramento-db.test.ts`.

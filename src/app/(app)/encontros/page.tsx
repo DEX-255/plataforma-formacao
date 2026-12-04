@@ -3,6 +3,8 @@ import Link from "next/link";
 import { exigirMentor } from "@/lib/auth";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { Chip } from "@/componentes/ui";
+import { lerEdicaoEmFoco } from "@/lib/edicao";
+import { RotuloDaEdicao, AvisoDoArquivo } from "../ModoArquivo";
 import { FRAMEWORKS } from "@/dominio/frameworks";
 import {
   ordenarEncontros,
@@ -39,13 +41,8 @@ export default async function Encontros() {
   await exigirMentor();
   const supabase = await clienteServidor();
 
-  const { data: edicao } = await supabase
-    .from("edicao")
-    .select("id, nome, status")
-    .eq("status", "ativa")
-    .order("nome", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  // RF-A4 — a ativa, ou a encerrada mais recente (modo arquivo).
+  const edicao = await lerEdicaoEmFoco(supabase);
 
   if (!edicao) {
     return (
@@ -54,8 +51,8 @@ export default async function Encontros() {
           Encontros
         </h1>
         <p className="mt-4 text-corpo text-neutro">
-          Nenhuma edição ativa. Todo dado do sistema pertence a uma edição
-          (`RN-17`), então o encontro precisa de uma para existir.
+          Nenhuma edição cadastrada. Todo dado do sistema pertence a uma
+          edição (`RN-17`), então o encontro precisa de uma para existir.
         </p>
       </main>
     );
@@ -71,15 +68,14 @@ export default async function Encontros() {
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-10 px-6 py-12">
       <header className="flex flex-col gap-2">
-        <p className="font-mono text-kicker uppercase text-neutro">
-          Edição {edicao.nome}
-        </p>
+        <RotuloDaEdicao edicao={edicao} />
         <h1 className="font-display font-extrabold text-titulo-tela text-papel">
           Encontros
         </h1>
         <p className="text-corpo text-neutro">
           O encontro é criado quando acontece. Não há cronograma para seguir.
         </p>
+        <AvisoDoArquivo edicao={edicao} />
       </header>
 
       <section className="rounded-cartao border border-borda bg-superficie p-6">

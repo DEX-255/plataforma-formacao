@@ -3,6 +3,8 @@ import Link from "next/link";
 import { exigirMentor } from "@/lib/auth";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { Chip } from "@/componentes/ui";
+import { lerEdicaoEmFoco } from "@/lib/edicao";
+import { RotuloDaEdicao, AvisoDoArquivo } from "../ModoArquivo";
 import {
   ordenarPorCobertura,
   limiteDeCobertura,
@@ -30,13 +32,9 @@ export default async function Turma() {
   await exigirMentor();
   const supabase = await clienteServidor();
 
-  const { data: edicao } = await supabase
-    .from("edicao")
-    .select("id, nome")
-    .eq("status", "ativa")
-    .order("nome", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  // RF-A4 — a ativa, ou a encerrada mais recente (modo arquivo). É aqui que
+  // o mentor confere a cobertura antes de gerar os documentos.
+  const edicao = await lerEdicaoEmFoco(supabase);
 
   if (!edicao) {
     return (
@@ -44,7 +42,7 @@ export default async function Turma() {
         <h1 className="font-display font-extrabold text-titulo-tela text-papel">
           Turma
         </h1>
-        <p className="mt-4 text-corpo text-neutro">Nenhuma edição ativa.</p>
+        <p className="mt-4 text-corpo text-neutro">Nenhuma edição cadastrada.</p>
       </main>
     );
   }
@@ -103,9 +101,7 @@ export default async function Turma() {
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-8 px-5 py-10 sm:px-6">
       <header className="flex flex-col gap-2">
-        <p className="font-mono text-kicker uppercase text-neutro">
-          Edição {edicao.nome}
-        </p>
+        <RotuloDaEdicao edicao={edicao} />
         <h1 className="font-display font-extrabold text-titulo-tela text-papel">
           Turma
         </h1>
@@ -114,6 +110,7 @@ export default async function Turma() {
           entre duas pessoas quase nunca é mérito — é acaso, e é isso que esta
           tela existe para mostrar antes do corte.
         </p>
+        <AvisoDoArquivo edicao={edicao} />
       </header>
 
       <section className="flex flex-wrap gap-3">
